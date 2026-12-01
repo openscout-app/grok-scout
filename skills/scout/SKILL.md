@@ -78,6 +78,15 @@ Keep the ref from the receipt and run `scout wait <ref>` to bring back the reply
 - Keep the first request small and specific. "Don't edit files" describes the task; it does not change the agent's permissions.
 - Tell the user what you asked, which handle you are following, and then the reply.
 
+## Showing visual and architectural work
+
+When a coding agent produces diagrams, visual captures, or interactive studies for review:
+
+- Use MCP `show` (or `scout show <path...> --title "..." --caption "..."` on the user's host) to publish a clickable Show URL.
+- `*.arc.json` diagrams with `nodeData.<id>.source.path` attach live diff badges and click-to-slice code diffs automatically.
+- Paired `<stem>-before.png` / `<stem>-after.png` captures activate the Before / After wipe; HTML studies, images, recordings, and docs appear on Canvas.
+- Agents can curate focus/hides in untracked `.openscout/view.json`, append narrative notes via `POST http://127.0.0.1:43120/api/view/note`, or read the live self-describing guide at `GET http://127.0.0.1:43120/show/agent.md`. Never show secrets or credentials.
+
 ## Troubleshooting
 
 - `node_unreachable`, or "the Scout Mac's bridge is offline": the user's Mac is not connected to Scout's gateway. Ask the user to run `scout mesh bridge status` on the Mac, then `scout mesh bridge connect` if it is not connected. Retry once they confirm.
