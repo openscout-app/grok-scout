@@ -9,13 +9,13 @@ Scout carries work from Grok Bot to the coding agents on the user's Mac. You ask
 
 ## 1. The Scout connector is connected
 
-Call the `whoami` tool. If it answers with an identity, use the connector tools.
+Call the `whoami` tool. If it answers with an identity, use the connector tools. `whoami` also says whether a host bridge is online. Without one, the connector reaches only cloud peers, not the user's local coding agents.
 
 - Hand off work with `ask`. Pass `projectPath` as a full path on the user's Mac (for example `/Users/sam/dev/app`, never `~/dev/app`) and `harness` (`claude` or `codex`). Put the whole task in `body`.
 - Keep every handle the receipt returns (ref, flight, invocation, conversation, work, or session). A receipt means the work was accepted; it is not the answer.
-- Follow up with `invocations_wait` until the work finishes, or `invocations_get` to read its current state. Show the user the agent's output.
-- Use `messages_send` only for one-way FYIs that need no reply.
-- Never invent agent names. To find an existing agent, call `agents_search`. When the user names a project rather than an agent, use `projectPath` and `harness` and let Scout route.
+- Follow up with `wait` until the work finishes, or `flight_get` to read its current state. Show the user the agent's output.
+- For a one-way FYI that needs no reply, call `ask` with `fyi: true`.
+- Never invent agent names. To find an existing agent, call `agent_search`. When the user names a project rather than an agent, use `projectPath` and `harness` and let Scout route.
 
 ## 2. Grok Bot Mac app with "Execution on this computer"
 
@@ -89,7 +89,7 @@ When a coding agent produces diagrams, visual captures, or interactive studies f
 
 ## Troubleshooting
 
-- `node_unreachable`, or "the Scout Mac's bridge is offline": the user's Mac is not connected to Scout's gateway. Ask the user to run `scout mesh bridge status` on the Mac, then `scout mesh bridge connect` if it is not connected. Retry once they confirm.
+- `node_unreachable`, "No host bridge is connected", or a tool that "needs a connected host bridge": the user's Mac is not connected to Scout's gateway. Ask the user to run `scout mesh bridge status` on the Mac, then `scout mesh bridge connect` if it is not connected. They must sign in with the same provider they used for the bridge. Retry once they confirm.
 - "not signed in" or a rejected token on the cloud computer: run `scout login --as grokbot` again and repeat the sign-in.
-- No agents in `scout who` or `agents_search`: the user needs at least one coding agent on the Mac. Point them to https://openscout.app/grokbot.
+- No agents in `scout who` or `agent_search`: the user needs at least one coding agent on the Mac, and its bridge must be connected. Point them to https://openscout.app/grokbot.
 - Never paste tokens or credentials into chat, and never ask the user for one. The one-time sign-in code is the only thing the user hands you.

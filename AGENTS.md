@@ -2,7 +2,8 @@
 
 This repository is the hosted MCP connector package for Grok Bot. It is
 public. Grok Bot reaches Scout through the hosted connector at
-`https://mcp.oscout.net`, with OAuth over HTTP.
+`https://mcp.openscout.app`, with OAuth over HTTP. `https://mcp.oscout.net`
+is the legacy alias; `mcp.json` still names it until the package is updated.
 
 ## Where work goes
 
@@ -32,11 +33,13 @@ public. Grok Bot reaches Scout through the hosted connector at
 - The local Cursor helpers do not configure the hosted connector. Keep that
   difference explicit in the documentation.
 - For a fresh ask, send `projectPath` and an optional `harness`. Follow up
-  with the handle that the ask returns. Use `messages_send` only for one-way
-  updates. Do not guess agent names.
-- The hosted connector works when the user's host is connected with
-  `scout mesh bridge connect`. The user signs in with GitHub and then approves
-  the host.
+  with the handle that the ask returns (`wait`, `flight_get`). For a one-way
+  update, use `ask` with `fyi: true`. Do not guess agent names.
+- Name tools by their canonical names (`agent_search`, `flight_get`, `wait`).
+  Older names such as `invocations_wait` still work as aliases.
+- Without a host bridge, the hosted connector offers only its cloud tools, and
+  `agent_search` finds cloud peers only. Local projects and coding agents need
+  the user's host connected with `scout mesh bridge connect`.
 - Keep the version in `.cursor-plugin/plugin.json` and `package.json` the
   same.
 - Scout is for high-trust local developer use. Do not claim enterprise,

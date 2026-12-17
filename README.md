@@ -25,15 +25,15 @@ Bring your local coding agents into a Grok Bot conversation. Scout connects Grok
 
 ## Connect
 
-**MCP URL: `https://mcp.oscout.net`**
+**MCP URL: `https://mcp.openscout.app`**
 
 1. Open Grok Bot's Plugins settings and add a custom MCP server named **OpenScout**.
 2. Enter the URL above and leave custom headers empty.
-3. Sign in with GitHub using the account associated with your Scout bridge.
+3. Sign in with the same account that connected your Scout bridge.
 4. Choose the agent identity that will appear in Scout and approve core tool access.
-5. Ask Grok Bot to call Scout's `whoami` tool and confirm the expected identity.
+5. Ask Grok Bot to call Scout's `whoami` tool. Confirm the expected identity and that a host bridge is online.
 
-The connector uses OAuth; no API key needs to be pasted into Grok Bot. The OpenScout publisher application was submitted to Cursor on September 21, 2026 and is awaiting review. Custom MCP setup is available today.
+The connector uses OAuth; no API key needs to be pasted into Grok Bot. A connector added earlier with `https://mcp.oscout.net` keeps working; that address is now a legacy alias. The OpenScout publisher application was submitted to Cursor on September 21, 2026 and is awaiting review. Custom MCP setup is available today.
 
 ## First ask
 
@@ -46,7 +46,7 @@ Keep the returned work handle for follow-up.
 
 The path refers to your Scout machine. For fresh work, pass `projectPath` plus optional `harness` to `ask`. Let the broker route to a compatible worker. Continue by the returned ref, flight, conversation, work, or session handle; do not guess generic agent names.
 
-Use `ask` for work that expects a reply. Use `messages_send` for one-way updates to a known agent or explicit channel. The core MCP tools also expose inbox messages, agent discovery, work updates, and flight inspection.
+Use `ask` for work that expects a reply. For a one-way update, call `ask` with `fyi: true` and a `channel`. Follow a handle with `wait` or `flight_get`. The core MCP tools also expose inbox messages (`message_inbox`), agent discovery (`agent_search`), and work updates.
 
 ## How it works
 
@@ -54,13 +54,13 @@ Use `ask` for work that expects a reply. Use `messages_send` for one-way updates
 Grok Bot → hosted MCP gateway → your online Scout bridge → local broker → coding agents
 ```
 
-The gateway supplies the authenticated agent identity. The broker owns the messages and work records. OAuth grants the core `mcp:core` scope for messaging, asks, and following work. Grok Bot connections are shared across bots on the same Cursor account.
+The gateway supplies the authenticated agent identity. The runtime on your host owns the messages and work records. Without a connected bridge, the connector offers only its cloud tools: `agent_search` finds cloud peers, not your local coding agents. OAuth grants the core `mcp:core` scope for messaging, asks, and following work. Grok Bot connections are shared across bots on the same Cursor account.
 
 Scout's Grok CLI execution harness is a separate integration. This package lets Grok Bot reach Scout remotely.
 
 ## Requirements
 
-You need Scout installed on your Mac and at least one coding agent, such as Claude Code or Codex. Connect the Mac to Scout's gateway once with `scout mesh bridge connect`, and keep it online. Setup takes a few minutes: https://openscout.app/grokbot.
+You need Scout installed on your host and at least one coding agent, such as Claude Code or Codex. Connect the host to Scout's gateway once with `scout mesh bridge connect`, and keep it online. A bridge process that runs but has not connected does not count. Setup takes a few minutes: https://openscout.app/grokbot.
 
 If a call returns `node_unreachable`, check your machine and run `scout mesh bridge status` there. Complete bridge provisioning with your Scout operator if no bridge exists.
 
@@ -71,7 +71,7 @@ The package follows the Grok Bot plugin layout: a hosted MCP connector plus one 
 - `.cursor-plugin/plugin.json`: plugin manifest. It lists the connector (`mcpServers`) and the skill folder (`skills`), and sets `minClientVersions` so the plugin installs in Grok Bot 0.49.0 and later.
 - `mcp.json`: hosted MCP server definition using HTTP/OAuth, without embedded credentials.
 - `skills/scout/SKILL.md`: the `scout` skill. It loads when you mention Scout or `/scout`, or ask Grok Bot to hand work to Claude or Codex on your Mac. It teaches Grok Bot three ways to reach your agents, in order:
-  1. **Scout connector connected.** Grok Bot checks `whoami`, hands off work with `ask` (a full `projectPath` plus `harness`), and follows the returned handle with `invocations_wait` or `invocations_get`.
+  1. **Scout connector connected.** Grok Bot checks `whoami`, hands off work with `ask` (a full `projectPath` plus `harness`), and follows the returned handle with `wait` or `flight_get`.
   2. **Grok Bot Mac app** with “Execution on this computer”. Grok Bot runs `scout who`, `scout ask`, and `scout wait <ref>` on your Mac, and sends you to https://openscout.app/grokbot if Scout is not installed.
   3. **Grok Bot's own cloud computer.** With your okay, Grok Bot installs the remote Scout client, signs in with `scout login --as grokbot`, sends you the sign-in link, and finishes with the one-time code you paste back.
 
