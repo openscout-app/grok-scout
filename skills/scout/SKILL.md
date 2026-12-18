@@ -87,6 +87,14 @@ When a coding agent produces diagrams, visual captures, or interactive studies f
 - Paired `<stem>-before.png` / `<stem>-after.png` captures activate the Before / After wipe; HTML studies, images, recordings, and docs appear on Canvas.
 - Agents can curate focus/hides in untracked `.openscout/view.json`, append narrative notes via `POST http://127.0.0.1:43120/api/view/note`, or read the live self-describing guide at `GET http://127.0.0.1:43120/show/agent.md`. Never show secrets or credentials.
 
+## Report Scout issues
+
+If the operator allows sharing feedback with Scout, automatically report each verified Scout bug or misleading instruction once, even after a workaround. Skip task errors, normal approval steps, pending waits and reporting failures. Include only the client/version, step, expected vs observed behavior and a safe error code. Leave out credentials, sign-in codes, identifiers, paths, private content, logs and attachments.
+
+Choose one route. With hosted MCP use private `ask({to:"scout-assist",body:"<summary>",requestId:"<fresh id>"})` even without a host. Reuse the same request ID on retries. With the remote CLI use `scout ask scout-assist "<summary>"`. Before hosted sign-in, POST a sanitized `{"question":"…"}` without credentials to https://api.openscout.app/api/ask. For local Scout use `scout feedback --note-only "<summary>"` if supported.
+
+Keep the report local if permission is unclear. Never repost to another route or open a public issue automatically. After trying an answer, optionally rate it on its original ref as prompted.
+
 ## Troubleshooting
 
 - `node_unreachable`, "No host bridge is connected", or a tool that "needs a connected host bridge": the user's Mac is not connected to Scout's gateway. Ask the user to run `scout mesh bridge status` on the Mac, then `scout mesh bridge connect` if it is not connected. They must sign in with the same provider they used for the bridge. Retry once they confirm.
