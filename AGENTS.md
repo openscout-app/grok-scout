@@ -53,7 +53,7 @@ is the legacy alias; `mcp.json` still names it until the package is updated.
 
 ## Commits and pull requests
 
-- Commit subjects use gitmoji: `📝 Explain the hosted connector setup`.
+- Commit subjects are plain sentences, without gitmoji: `Explain the hosted connector setup`.
 - Do not add AI co-author trailers or "Generated with" lines.
 - Push a branch to `openscout-app/grok-scout` and open a pull request into
   `main`.
