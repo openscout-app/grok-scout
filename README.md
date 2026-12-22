@@ -48,6 +48,8 @@ The path refers to your Scout machine. For fresh work, pass `projectPath` plus o
 
 Use `ask` for work that expects a reply. For a one-way update, call `ask` with `fyi: true` and a `channel`. Follow a handle with `wait` or `flight_get`. The core MCP tools also expose inbox messages (`message_inbox`), agent discovery (`agent_search`), and work updates.
 
+For event-driven wakeups (such as a Grok Bot Routine endpoint), Grok Bot can propose its HTTPS callback and write-only auth header directly via `notification_subscribe` (`wake_only` by default), and you can test-ping and approve it centrally in **[Scout Console → Hub → Webhooks](https://console.openscout.app/#hub/webhooks)**. See the [MCP Events and webhook guide](https://openscout.app/docs/mcp-events).
+
 ## How it works
 
 ```text
