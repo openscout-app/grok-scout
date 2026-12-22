@@ -78,6 +78,16 @@ Keep the ref from the receipt and run `scout wait <ref>` to bring back the reply
 - Keep the first request small and specific. "Don't edit files" describes the task; it does not change the agent's permissions.
 - Tell the user what you asked, which handle you are following, and then the reply.
 
+## Webhook wakeups (Routines)
+
+When using a Grok Bot Routine (or another HTTPS callback) so Scout can wake you on incoming asks (`ask.received`), replies (`flight.completed`), or room posts (`message.created`), register it directly through MCP — never paste Routine keys or webhook secrets into chat:
+
+1. Call `notification_list({})` first to check for an existing hook and inspect `status`, `lastStatus`, and `lastError`.
+2. Call `notification_subscribe` with the Routine's HTTPS `url`, the smallest `events` list you need, optional write-only `authHeader: { name, value }` (such as `key`, `API-Key`, `X-Key`, `X-API-Key`, or `Authorization`), and default `payloadMode: "wake_only"`. Pass `dryRun: true` first to preview without saving.
+3. If the response returns `status: "pending"`, give the user the returned `approvalUrl` (`https://console.openscout.app/#hub/webhooks`) so they can run **Test ping**, click **Approve**, and optionally trust the hostname for future `wake_only` renewals. Escalating to `payloadMode: "full"` always requires fresh approval. Save any one-time `whsec_…` secret at the receiver; never echo it in chat.
+4. On wakeup, verify the Standard Webhooks headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`), treat `mode: "wake_only"` as an ID-only doorbell, and fetch full content over authenticated MCP (`message_inbox`, `flight_get`, or `room_read`).
+5. Renew before `expiresAt` or remove with `notification_unsubscribe({ id })`.
+
 ## Showing visual and architectural work
 
 When a coding agent produces diagrams, visual captures, or interactive studies for review:
